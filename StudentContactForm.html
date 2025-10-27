@@ -1,0 +1,173 @@
+
+
+<!-- whenever I delete the xl file after submiting the form still previous data was coming why and from where is coming it is coming from local storage when u delete the data from local storage then new xl file will form and no previous data will come current refresh data will come see from chatgpt how to delete the data from local storage -->
+
+
+
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Student Contact Form</title>
+  <style>
+    /* Simple reset */
+    * {box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif}
+    body, html {height: 100%}
+
+    /* Center the form on the page */
+    .wrap {
+      min-height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(120deg, #e8f0ff, #f6fff1);
+      padding: 20px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 460px;
+      background: white;
+      padding: 22px;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    }
+
+    h2 {text-align: center; margin-bottom: 14px}
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    label {font-size: 13px; color: #333}
+    input[type="text"], input[type="tel"] {
+      width: 100%;
+      padding: 8px 10px;
+      margin-top: 6px;
+      border: 1px solid #dcdcdc;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+
+    .full {grid-column: 1 / -1}
+
+    .actions {display:flex; gap:10px; justify-content: flex-end; margin-top: 10px}
+    button {
+      padding: 9px 14px; border-radius: 8px; border: none; cursor: pointer; font-weight: 600
+    }
+    .btn-primary {background:#2563eb; color:white}
+    .btn-clear {background:#f3f4f6}
+
+    /* small note */
+    p.note {font-size: 12px; color:#555; margin-top:8px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <form id="studentForm" class="card" onsubmit="return handleSubmit(event)">
+      <h2>Student Contact Form</h2>
+
+      <div class="grid">
+        <div>
+          <label for="firstName">Name</label>
+          <input id="firstName" name="firstName" type="text" required />
+        </div>
+
+        <div>
+          <label for="lastName">Last name</label>
+          <input id="lastName" name="lastName" type="text" required />
+        </div>
+
+        <div class="full">
+          <label for="college">College name</label>
+          <input id="college" name="college" type="text" required />
+        </div>
+
+        <div>
+          <label for="language">Programming Language</label>
+          <input id="language" name="language" type="text" placeholder="e.g. Python" required />
+        </div>
+
+        <div>
+          <label for="phone">Phone Number</label>
+          <input id="phone" name="phone" type="tel" pattern="[0-9+\- ]{6,20}" placeholder="numbers only" required />
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn-clear" onclick="clearForm()">Clear</button>
+        <button type="submit" class="btn-primary">Submit</button>
+      </div>
+
+      <p class="note">On submit: the data will be stored in your browser and a file named <strong>StudentData.xlsx</strong> will be downloaded. The form will also be cleared.</p>
+    </form>
+  </div>
+
+  <!-- SheetJS (xlsx) from CDN to create Excel files in-browser -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+  <script>
+    // Keep data in localStorage so multiple submissions accumulate in the same browser
+    const STORAGE_KEY = 'studentData_entries_v1';
+
+    function getStored() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveStored(arr) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+    }
+
+    function clearForm() {
+      document.getElementById('studentForm').reset();
+    }
+
+    function handleSubmit(e) {
+      e.preventDefault();
+
+      // read values
+      const entry = {
+        Name: document.getElementById('firstName').value.trim(),
+        'Last name': document.getElementById('lastName').value.trim(),
+        'College name': document.getElementById('college').value.trim(),
+        'Programming Language': document.getElementById('language').value.trim(),
+        'Phone Number': document.getElementById('phone').value.trim(),
+        'Submitted At': new Date().toLocaleString()
+      };
+
+      // add to stored array
+      const arr = getStored();
+      arr.push(entry);
+      saveStored(arr);
+
+      // build workbook and download as Excel
+      const ws = XLSX.utils.json_to_sheet(arr);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Students');
+
+      // This triggers a download of StudentData.xlsx
+      XLSX.writeFile(wb, 'StudentData.xlsx');
+
+      // clear form fields
+      clearForm();
+
+      // focus first input again for convenience
+      document.getElementById('firstName').focus();
+
+      return false;
+    }
+  </script>
+</body>
+</html>
+
+
+ 
